@@ -873,16 +873,16 @@ public static class StaticConstructorStorage
         {
             try
             {
-                foreach (Tag tag in sqlTemplate.Tags)
+                foreach (Tag? tag in sqlTemplate.Tags)
                 {
                     if (tag.TagTemplate == null && tag.TagTemplateUuid.HasValue)
                     {
                         tag.TagTemplate = TagTemplates.GetById(tag.TagTemplateUuid.Value);
                     }
 
-                    if (tag.SqlTemplate == null && tag.SqlTemplateUuid.HasValue)
+                    if (tag.SqlTemplateGuid == null && tag.SqlTemplateUuid.HasValue)
                     {
-                        tag.SqlTemplate = SqlTemplates.GetById(tag.SqlTemplateUuid.Value);
+                        tag.SqlTemplateGuid = SqlTemplates.GetById(tag.SqlTemplateUuid.Value);
                     }
                 }
             }
@@ -980,11 +980,11 @@ public static class StaticConstructorStorage
         {
             yield return ownTemplate;
 
-            foreach (Tag tag in ownTemplate.Tags)
+            foreach (Tag? tag in ownTemplate.Tags)
             {
-                if (tag.SqlTemplate != null && visited.Add(tag.SqlTemplate.Uuid))
+                if (tag.SqlTemplateGuid != null && visited.Add(tag.SqlTemplateGuid.Uuid))
                 {
-                    yield return tag.SqlTemplate;
+                    yield return tag.SqlTemplateGuid;
                 }
             }
         }
@@ -1009,7 +1009,7 @@ public static class StaticConstructorStorage
         HashSet<Guid> visited = new();
         foreach (SqlTemplate sqlTemplate in EnumerateModelSqlTemplatesIterator(model.RootModelItem, new HashSet<Guid>()))
         {
-            foreach (Tag tag in sqlTemplate.Tags)
+            foreach (Tag? tag in sqlTemplate.Tags)
             {
                 if (tag.TagTemplate != null && visited.Add(tag.TagTemplate.Uuid))
                 {

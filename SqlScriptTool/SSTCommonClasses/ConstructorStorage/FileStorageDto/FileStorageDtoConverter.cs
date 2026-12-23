@@ -37,7 +37,7 @@ public static class FileStorageDtoConverter
 
         // Запоминаем неразрешенные ссылки тэгов (Uuid связанных объектов), чтобы второй
         // этап выгрузки мог их разрешить даже если объекты ещё не загружены в память
-        foreach (Tag tag in sqlTemplate.Tags)
+        foreach (Tag? tag in sqlTemplate.Tags)
         {
             if (tag.TagTemplate == null && tag.TagTemplateUuid is Guid unresolvedTagTemplateUuid)
             {
@@ -84,7 +84,7 @@ public static class FileStorageDtoConverter
 
         foreach (TagFileDto tagDto in dto.Tags)
         {
-            Tag tag = tagDto.FromDto(referenceResolver);
+            Tag? tag = tagDto.FromDto(referenceResolver);
             // Если ссылка не разрешилась (первый этап), сохраняем Uuid в самом тэге,
             // чтобы второй этап мог разрешить её по уже загруженным в память объектам.
             // Дополнительно проверяем неразрешенные ссылки самого DTO шаблона — они
@@ -312,7 +312,7 @@ public static class FileStorageDtoConverter
             TagType = tag.TagType,
             DataType = tag.DataType,
             TagTemplateUuid = tag.TagTemplate?.Uuid,
-            SqlTemplateUuid = tag.SqlTemplate?.Uuid,
+            SqlTemplateUuid = tag.SqlTemplateGuid?.Uuid,
             IsMultiplePattern = tag.IsMultiplePattern,
             Order = tag.Order,
             DefaultValue = tag.DefaultValue
@@ -329,9 +329,9 @@ public static class FileStorageDtoConverter
     /// <param name="dto">DTO тэга из файла атрибутов sql-шаблона</param>
     /// <param name="referenceResolver">Функция разрешения ссылок по уникальному идентификатору
     /// (на первом этапе передаётся пустой resolver, возвращающий null)</param>
-    public static Tag FromDto(this TagFileDto dto, Func<Guid, object?> referenceResolver)
+    public static Tag? FromDto(this TagFileDto dto, Func<Guid, object?> referenceResolver)
     {
-        Tag tag = new()
+        Tag? tag = new()
         {
             Uuid = dto.Uuid,
             Name = dto.Name,
@@ -362,7 +362,7 @@ public static class FileStorageDtoConverter
         {
             if (referenceResolver(sqlTemplateUuid) is SqlTemplate referencedSqlTemplate)
             {
-                tag.SqlTemplate = referencedSqlTemplate;
+                tag.SqlTemplateGuid = referencedSqlTemplate;
             }
             else
             {

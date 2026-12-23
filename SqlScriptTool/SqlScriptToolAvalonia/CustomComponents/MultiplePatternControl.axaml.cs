@@ -56,7 +56,7 @@ public partial class MultiplePatternControl : UserControl
     /// Список тэгов
     /// </summary>
     // Список тэгов, по которым строим заголовок и подбираем контролы
-    private List<Tag> Tags => SelectedSqlTemplate.Tags;
+    private List<Tag?> Tags => SelectedSqlTemplate.Tags;
 
     /// <summary>
     /// Текст SQL-шаблон, который будет повторяться
@@ -146,7 +146,7 @@ public partial class MultiplePatternControl : UserControl
     {
         int columnCount = 0;
 
-        foreach (Tag tag in Tags)
+        foreach (Tag? tag in Tags)
         {
             string displayLabel = tag.DisplayLabel ?? tag.Name;
             Label label = new Label
@@ -191,7 +191,7 @@ public partial class MultiplePatternControl : UserControl
         GrMain.RowDefinitions.Add(rd);
         int curRow = GrMain.RowDefinitions.Count - 1;
         List<int> controlList = new List<int>();
-        foreach (Tag tag in Tags)
+        foreach (Tag? tag in Tags)
         {
             Control? newFieldControl = FieldControlByDataType(tag);
             if (newFieldControl != null)
@@ -247,7 +247,7 @@ public partial class MultiplePatternControl : UserControl
     /// </summary>
     /// <param name="tag">Тэг, по которому формируется поле для ввода</param>
     /// <returns>Контрол поля для ввода значений</returns>
-    private Control? FieldControlByDataType(Tag tag)
+    private Control? FieldControlByDataType(Tag? tag)
     {
         return ScriptGenControlsStaticMethods.FieldControlByDataType(tag);
     }

@@ -32,10 +32,10 @@ public class Tag : ConstructorItem
     /// Для получения шаблона, уже выгруженного в систему, по одной только ссылке
     /// используется <see cref="Models.ModelItem.GetSqlTemplate(Guid)"/>.
     /// </summary>
-    public SqlTemplate? SqlTemplate => _sqlTemplate;
+    public Guid? SqlTemplateGuid => _sqlTemplateGuid;
 
     private TagTemplate? _tagTemplate;
-    private SqlTemplate? _sqlTemplate;
+    private Guid? _sqlTemplateGuid;
 
     /// <summary>
     /// Привязка шаблона тэга к тэгу (ссылка на объект и его уникальный идентификатор).
@@ -57,10 +57,10 @@ public class Tag : ConstructorItem
     /// </summary>
     public SqlTemplate? AttachedSqlTemplate
     {
-        get => _sqlTemplate;
+        get => _sqlTemplateGuid;
         set
         {
-            _sqlTemplate = value;
+            _sqlTemplateGuid = value;
             _savedSqlTemplateUuid = value?.Uuid;
         }
     }
@@ -90,10 +90,10 @@ public class Tag : ConstructorItem
     /// </summary>
     public Guid? SqlTemplateUuid
     {
-        get => _sqlTemplate?.Uuid ?? _savedSqlTemplateUuid;
+        get => _sqlTemplateGuid?.Uuid ?? _savedSqlTemplateUuid;
         set
         {
-            _sqlTemplate = null;
+            _sqlTemplateGuid = null;
             _savedSqlTemplateUuid = value;
         }
     }
@@ -118,7 +118,7 @@ public class Tag : ConstructorItem
     /// <param name="sqlTemplateUuid">Уникальный идентификатор sql-шаблона</param>
     public void SetSqlTemplateReference(Guid sqlTemplateUuid)
     {
-        _sqlTemplate = null;
+        _sqlTemplateGuid = null;
         _savedSqlTemplateUuid = sqlTemplateUuid;
     }
     /// <summary>

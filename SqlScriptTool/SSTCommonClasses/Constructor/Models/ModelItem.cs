@@ -153,7 +153,7 @@ public class ModelItem
         ModelItem childModelItem = new(childSqlTemplate.Uuid);
         childModelItem.RegisterSqlTemplate(childSqlTemplate);
 
-        Tag newChildTag = AddModelItemTagToOwnTemplate(tagNodeName, childModelItem);
+        Tag? newChildTag = AddModelItemTagToOwnTemplate(tagNodeName, childModelItem);
         childModelItem.SetDbType(dbType);
         RenameOwnTemplate(newChildTag.Name);
         ChildModelItems[newChildTag.Name] = childModelItem;
@@ -167,7 +167,7 @@ public class ModelItem
     /// <param name="tagName">Имя тэга дочернего узла</param>
     /// <param name="childModelItem">Дочерний узел, на который ссылается тэг</param>
     /// <returns>Созданный (либо уже существовавший) тэг</returns>
-    public Tag AddModelItemTagToOwnTemplate(string tagName, ModelItem childModelItem)
+    public Tag? AddModelItemTagToOwnTemplate(string tagName, ModelItem childModelItem)
     {
         SqlTemplate ownTemplate = EnsureOwnTemplate();
         return ownTemplate.AddModelItemTag(tagName, childModelItem);

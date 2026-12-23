@@ -19,7 +19,7 @@ public static class ScriptGenControlsStaticMethods
     /// </summary>
     /// <param name="tag">Тэг, по которому формируется поле для ввода</param>
     /// <returns>Контрол поля для ввода значений</returns>
-    public static Control? FieldControlByDataType(Tag tag)
+    public static Control? FieldControlByDataType(Tag? tag)
     {
         Control? result = null;
         TagDataType? dataType = tag.DataType;
