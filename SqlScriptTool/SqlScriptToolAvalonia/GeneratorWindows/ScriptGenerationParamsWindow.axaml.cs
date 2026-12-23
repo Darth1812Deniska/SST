@@ -4,20 +4,16 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
-
 using Avalonia;
 using Avalonia.Interactivity;
 using Avalonia.Platform.Storage;
-
 using SqlScriptToolAvalonia.CustomComponents;
 using SqlScriptToolAvalonia.Helpers;
 using SSTCommonClasses.ScriptGeneration;
 using SqlScriptToolAvalonia.ScriptGeneration;
-
 using SSTCommonClasses.Constructor;
 using SSTCommonClasses.Constructor.Models;
 using SSTCommonClasses.Constructor.Tags;
-
 using Label = Avalonia.Controls.Label;
 
 
@@ -32,7 +28,7 @@ public partial class ScriptGenerationParamsWindow : Window
 
     private Model SelectedModel { get; }
     private ModelItem RootModelItem => SelectedModel.RootModelItem;
-    private List<ConstructorItem> UserParamItems => GetUserParamItems();
+    private List<ConstructorItem?> UserParamItems => GetUserParamItems();
     private Dictionary<Guid, int> UserParamControls { get; }
     private Dictionary<string, string> UserParamValues => GetUserParamValues();
     private string? ModelSqlTemplateText => ScriptGenerationStaticMethods.GetTemplateByModel(SelectedModel);
@@ -54,7 +50,7 @@ public partial class ScriptGenerationParamsWindow : Window
 
     #region Getters-Setters
 
-    private List<ConstructorItem> GetUserParamItems()
+    private List<ConstructorItem?> GetUserParamItems()
     {
         return GetModelItemConItemsRec(RootModelItem);
     }
@@ -86,7 +82,7 @@ public partial class ScriptGenerationParamsWindow : Window
     private void DrawUserParams()
     {
         int rowCount = 0;
-        foreach (ConstructorItem userParamItem in UserParamItems)
+        foreach (ConstructorItem? userParamItem in UserParamItems)
         {
             Guid controlGuid = userParamItem.Uuid;
 
@@ -169,23 +165,23 @@ public partial class ScriptGenerationParamsWindow : Window
         }
     }
 
-    private List<ConstructorItem> GetModelItemConItemsRec(ModelItem modelItem)
+    private List<ConstructorItem?> GetModelItemConItemsRec(ModelItem modelItem)
     {
-        List<ConstructorItem> result = new List<ConstructorItem>();
+        List<ConstructorItem?> result = new List<ConstructorItem?>();
         Dictionary<string, ModelItem> childModelItems = modelItem.ChildModelItems;
-        SqlTemplate modelItemSqlTemplate = modelItem.SqlTemplate;
+        SqlTemplate? modelItemSqlTemplate = modelItem.GetSqlTemplate();
 
 // Проверка Шаблона на множественность
-        if (modelItemSqlTemplate.IsMultiplePattern)
+        if (modelItemSqlTemplate != null && modelItemSqlTemplate.IsMultiplePattern)
         {
             result.Add(modelItemSqlTemplate);
             return result;
         }
 
-        List<Tag> iterUserParamTags = modelItemSqlTemplate.Tags
+        List<Tag?> iterUserParamTags = modelItemSqlTemplate?.Tags
             .Where(tag => tag.TagType == TagType.UserParameter)
             .ToList();
-        result.AddRange(iterUserParamTags);
+        if (iterUserParamTags != null) result.AddRange(iterUserParamTags);
         foreach (KeyValuePair<string, ModelItem> childModelItemPair in childModelItems)
         {
             ModelItem childModelItem = childModelItemPair.Value;
@@ -195,7 +191,7 @@ public partial class ScriptGenerationParamsWindow : Window
         return result;
     }
 
-    private Control? FieldControlByDataType(Tag tag)
+    private Control? FieldControlByDataType(Tag? tag)
     {
         return ScriptGenControlsStaticMethods.FieldControlByDataType(tag);
     }

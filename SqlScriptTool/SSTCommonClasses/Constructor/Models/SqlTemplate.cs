@@ -2,6 +2,7 @@
 using SSTCommonClasses.ConstructorStorage;
 using SSTCommonClasses.Constructor.Tags;
 
+
 namespace SSTCommonClasses.Constructor.Models;
 
 
@@ -59,7 +60,7 @@ public class SqlTemplate : ConstructorItem
     /// <summary>
     /// Список тэгов прикрпеленных к SQL-шаблону
     /// </summary>
-    public List<Tag> Tags
+    public List<Tag?> Tags
     {
         get => _tags ??= new List<Tag>();
         set => _tags = value;
@@ -125,7 +126,7 @@ public class SqlTemplate : ConstructorItem
             }
 
             bool renamed = false;
-            foreach (Tag parentTag in parentCandidate.Tags)
+            foreach (Tag? parentTag in parentCandidate.Tags)
             {
                 if (parentTag.TagType != TagType.ModelItemParent)
                 {
@@ -193,7 +194,7 @@ public class SqlTemplate : ConstructorItem
     /// <param name="tagName">Название нового тэга</param>
     /// <param name="modelItem">Узел модели</param>
     /// <returns></returns>
-    public Tag AddModelItemTag(string tagName, ModelItem modelItem)
+    public Tag? AddModelItemTag(string tagName, ModelItem modelItem)
     {
         // Идемпотентность: если такой тэг уже есть — возвращаем существующий,
         // не создавая дубль и не добавляя имя тэга в текст скрипта повторно
@@ -203,11 +204,13 @@ public class SqlTemplate : ConstructorItem
             return existingTag;
         }
 
-        Tag modelItemTag = new()
+        Tag? modelItemTag = new()
         {
             Name = tagName,
             TagType = TagType.ModelItemParent,
-            SqlTemplate = modelItem.SqlTemplate,
+            // Тэг ссылается на sql-шаблон дочернего узла по уникальному идентификатору:
+            // сам шаблон хранится в хранилище и получается по ссылке (дубли исключены)
+            SqlTemplateUuid = modelItem.SqlTemplateUuid,
             AccessType = AccessType
         };
 

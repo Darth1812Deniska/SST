@@ -28,7 +28,7 @@ public partial class TagEditorWindow : Window
     private TagEditorFormState FormState { get; }
     private Tag? SelectedTag { get; }
     private TagTemplate? SelectedTagTemplate { get; }
-    public Tag CurrentTag => GetCurrentTag();
+    public Tag? CurrentTag => GetCurrentTag();
     public TagTemplate CurrentTagTemplate => GetCurrentTagTemplate();
 
 
@@ -107,16 +107,16 @@ public partial class TagEditorWindow : Window
         return CbMultiplePattern.IsChecked == true;
     }
 
-    private Tag GetCurrentTag()
+    private Tag? GetCurrentTag()
     {
-        Tag result = new Tag()
+        Tag? result = new Tag()
         {
             AccessType = AccessType.Private,
             DataType = TagDataType,
             Description = TagDescription,
             DisplayLabel = TagDisplayLabel,
             Name = TagName,
-            SqlTemplate = SqlTemplate,
+            SqlTemplateGuid = SqlTemplate,
             TagType = TagType,
             Uuid = TagUuid,
             IsMultiplePattern = IsMultiplePattern
@@ -261,9 +261,9 @@ public partial class TagEditorWindow : Window
                         CmbDataType.SelectedItem = SelectedTag.DataType;
                     }
 
-                    if (SelectedTag.SqlTemplate != null)
+                    if (SelectedTag.SqlTemplateGuid != null)
                     {
-                        CmbSqlTemplate.SelectedItem = SelectedTag.SqlTemplate;
+                        CmbSqlTemplate.SelectedItem = SelectedTag.SqlTemplateGuid;
                     }
                 }
 

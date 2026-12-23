@@ -70,9 +70,9 @@ public partial class SqlTemplateEditorWindow : Window
         set => _sqlTemplateText = value;
     }
 
-    private List<Tag> SqlTemplateTags
+    private List<Tag?> SqlTemplateTags
     {
-        get => _sqlTemplateTags ?? new List<Tag>();
+        get => _sqlTemplateTags ?? new List<Tag?>();
         set => _sqlTemplateTags = value;
     }
 
@@ -224,7 +224,7 @@ public partial class SqlTemplateEditorWindow : Window
         // 2. Тэги ModelItemParent самого редактируемого шаблона с унаследованными именами:
         //    sql-шаблон дочернего узла называется так же, как тэг, который его содержит.
         //    При переименовании родителя префикс имени заменяется на новое имя шаблона.
-        foreach (Tag tag in SqlTemplateTags)
+        foreach (Tag? tag in SqlTemplateTags)
         {
             if (tag.TagType != TagType.ModelItemParent)
             {
@@ -239,7 +239,7 @@ public partial class SqlTemplateEditorWindow : Window
             }
 
             // Уже согласован с новым именем — пропускаем
-            if (tag.Name == currentName || tag.SqlTemplate?.Name == currentName)
+            if (tag.Name == currentName || tag.SqlTemplateGuid?.Name == currentName)
             {
                 continue;
             }
@@ -256,9 +256,9 @@ public partial class SqlTemplateEditorWindow : Window
             // Имя дочернего sql-шаблона меняем ПЕРВЫМ: SetName автоматически переименует
             // тэги ModelItemParent во всех родительских шаблонах (включая текущий),
             // сопоставив их по uuid дочернего шаблона, и заменит старое имя в их текстах.
-            if (tag.SqlTemplate != null)
+            if (tag.SqlTemplateGuid != null)
             {
-                tag.SqlTemplate.SetName(childNewName);
+                tag.SqlTemplateGuid.SetName(childNewName);
             }
 
             // Если у тэга нет привязанного шаблона (или связь ещё не разрешилась),
@@ -336,7 +336,7 @@ public partial class SqlTemplateEditorWindow : Window
             case TemplateEditorFormState.Creation:
                 SqlTemplateUuid = Guid.NewGuid();
                 TbUuid.Text = SqlTemplateUuid.ToString();
-                SqlTemplateTags = new List<Tag>();
+                SqlTemplateTags = new List<Tag?>();
                 break;
             case TemplateEditorFormState.Editing:
                 if (InputSqlTemplate != null)
@@ -437,7 +437,7 @@ public partial class SqlTemplateEditorWindow : Window
                 $"{tag.Name}{(string.IsNullOrEmpty(tag.DisplayLabel) ? string.Empty : $" ({tag.DisplayLabel})")}:\n" +
                 $"Тип тэга: {tag.TagType};\n" +
                 $"Тип данных пользовательского параметра: {tag.DataType};\n" +
-                $"{(tag.SqlTemplate == null ? string.Empty : $"SQL-шаблон: {tag.SqlTemplate}")}";
+                $"{(tag.SqlTemplateGuid == null ? string.Empty : $"SQL-шаблон: {tag.SqlTemplateGuid}")}";
 
 
             TbTagPreview.Text = result;
@@ -510,8 +510,8 @@ public partial class SqlTemplateEditorWindow : Window
             List<string> tagsInTextlist = rx.Matches(SqlTemplateText).Select(match => match.Value).Distinct().ToList();
 
             //Убираем существующие тэги, если их нет в тексте
-            List<Tag> tagsToRemove = SqlTemplateTags.Where(tag => !tagsInTextlist.Contains(tag.Name)).ToList();
-            foreach (Tag tag in tagsToRemove)
+            List<Tag?> tagsToRemove = SqlTemplateTags.Where(tag => !tagsInTextlist.Contains(tag.Name)).ToList();
+            foreach (Tag? tag in tagsToRemove)
             {
                 SqlTemplateTags.Remove(tag);
             }
@@ -522,7 +522,7 @@ public partial class SqlTemplateEditorWindow : Window
 
             foreach (string? newTagName in newTagNames)
             {
-                Tag newTag = new Tag(newTagName);
+                Tag? newTag = new Tag(newTagName);
                 SqlTemplateTags.Add(newTag);
             }
         }

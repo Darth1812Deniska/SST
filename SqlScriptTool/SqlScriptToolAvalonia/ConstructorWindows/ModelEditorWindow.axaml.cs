@@ -608,7 +608,7 @@ public partial class ModelEditorWindow : Window
             }
 
             matchingTag ??= modelItemTags.FirstOrDefault(tag =>
-                (tag.SqlTemplate != null && ReferenceEquals(tag.SqlTemplate, childModelItem.SqlTemplate))
+                (tag.SqlTemplateGuid != null && ReferenceEquals(tag.SqlTemplateGuid, childModelItem.SqlTemplate))
                 || tag.Name == childModelItem.EffectiveSqlTemplate.Name);
 
             if (matchingTag == null)
@@ -673,7 +673,7 @@ public partial class ModelEditorWindow : Window
                 : template.Name;
 
             ModelItem modelItem;
-            if (template.SqlTemplate != null)
+            if (template.SqlTemplateGuid != null)
             {
                 // Тэг уже связан с sql-шаблоном (например, выбран через редактор тэгов).
                 // Привязка выполнена по uuid: такой же шаблон мог уже существовать среди
@@ -681,7 +681,7 @@ public partial class ModelEditorWindow : Window
                 // создаём новый узел поверх существующего шаблона.
                 modelItem = new ModelItem
                 {
-                    SqlTemplate = template.SqlTemplate
+                    SqlTemplate = template.SqlTemplateGuid
                 };
                 // Узел называется так же, как шаблон, его содержащий
                 if (string.IsNullOrEmpty(modelItem.SqlTemplate!.Name))
